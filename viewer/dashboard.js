@@ -27,6 +27,6 @@ full.addEventListener('click', async () => {
 });
 document.addEventListener('click', (event) => {
   const view = event.target.closest('button[data-view]');
-  if (view && innerWidth < 580 && view.dataset.view !== '办公区内部总览') showPanel(false);
+  if (view && (view.dataset.view === '入口视角' || (innerWidth < 580 && view.dataset.view !== '办公区内部总览'))) showPanel(false);
   if (event.target.id === 'start-roam') showPanel(false);
 });

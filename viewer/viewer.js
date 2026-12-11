@@ -231,8 +231,8 @@ function run(scene, geometry) {
     name: '入口视角',
     eye: unit([-0.80, -0.48, 0.29]),
     up: [0, 0, 1],
-    target: [64, -71.7, 0.3],
-    width: 63
+    target: [64, -71.7, -0.5],
+    width: 20.5
   };
   cameras.set(entryView.name, entryView);
   const plotCenter = scale(scene.plots.reduce((sum, plot) => add(sum, plot.center), [0, 0, 0]), 1 / scene.plots.length);
