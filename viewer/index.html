@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="子陵基地整体布局三维核对">
+<title>子陵基地 · 三维布局预览</title>
+<link rel="stylesheet" href="./viewer.css?v=29">
+<script type="module" src="./viewer.js?v=45"></script>
+<link rel="stylesheet" href="dashboard.css?v=44">
+<script src="dashboard.js?v=44" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div><p class="overline">子陵试验基地</p><h1>整体布局 <span>三维预览</span></h1></div>
+  <div class="source">模型来源<span>Ziling-Gate-Paving-and-Ditch.blend</span></div>
+</header>
+<main id="scene-shell">
+  <section class="viewport" aria-label="基地三维模型">
+    <canvas id="model" tabindex="0" aria-label="三维视窗。方向键旋转，加减键缩放，Home 回到总览"></canvas>
+    <ul class="field-label-layer" id="field-labels" aria-label="地块名称" hidden></ul>
+    <ul class="field-label-layer" id="trial-labels" aria-label="试验编号" hidden></ul>
+    <div class="view-caption"><span class="live-dot"></span><strong id="view-name">三维总览</strong></div>
+    <div class="zoom" aria-label="视角操作">
+      <button id="reset" title="回到三维总览" aria-label="回到三维总览">⌂</button>
+      <button id="plus" title="放大" aria-label="放大">+</button>
+      <button id="minus" title="缩小" aria-label="缩小">−</button>
+    </div>
+    <p class="controls"><span>拖动旋转</span><span>右键拖动平移</span><span>滚轮缩放</span></p>
+    <p id="field-workflow" hidden>点选试验区 → 选择小区 → 查看试验记录</p>
+    <p class="touch-controls">单指旋转 · 双指平移或缩放</p>
+    <div class="roam-overlay" id="roam-overlay" hidden>
+      <div class="roam-toolbar">
+        <button id="roam-tour" type="button" aria-pressed="false">自动巡游</button>
+        <button id="roam-camera" type="button">第一人称</button>
+        <button id="roam-home" type="button">回到入口</button>
+        <button id="roam-exit" type="button">退出漫游</button>
+      </div>
+      <p class="roam-status" id="roam-status" role="status"></p>
+      <p class="roam-hint">W／S 前后走 · A／D 转身 · E／Q 升降</p>
+      <div class="roam-touch">
+        <div class="roam-stick" id="roam-stick" aria-hidden="true"><span></span></div>
+        <div class="roam-lift">
+          <button id="roam-up" type="button" aria-label="按住升高">↑ 升高</button>
+          <button id="roam-down" type="button" aria-label="按住降低">↓ 降低</button>
+        </div>
+      </div>
+    </div>
+    <div class="loading" id="loading" role="status">正在加载三维模型…</div>
+  </section>
+  <div class="view-actions">
+    <label class="trial-name-toggle" title="只切换第二行试验名称"><input type="checkbox" id="show-trial-names" autocomplete="off" aria-controls="field-labels"> 显示试验名称</label>
+    <button id="view-panel-toggle" type="button" aria-expanded="true" aria-controls="view-panel">常用视角</button>
+    <button id="view-fullscreen" type="button" aria-pressed="false">⛶ 全屏</button>
+  </div>
+  <aside id="view-panel" aria-label="视角与试验小区">
+    <section class="tour">
+
+      <nav id="views" aria-label="常用视角"></nav>
+      <button class="start-roam" id="start-roam" type="button" disabled>机器人漫游</button>
+      <p class="roam-message" id="roam-message" role="status"></p>
+    </section>
+    <section id="office-note" hidden>
+      <h2>办公区</h2>
+      <label class="toggle"><input type="checkbox" id="office-cutaway"> 去顶查看房间</label>
+      <div style="display:flex;gap:6px;margin:10px 0">
+        <button id="office-angle" type="button">斜视</button>
+        <button id="office-top" type="button">俯视布局</button>
+      </div>
+      <label for="office-rooms">逐间查看</label><select id="office-rooms"><option value="">选择房间</option></select>
+    </section>
+    <section class="trial-controls">
+      <label for="trial-zone">试验编号</label>
+      <select id="trial-zone" disabled>
+        <option value="">隐藏试验编号</option>
+        <option value="A">查看旱田区 A</option>
+        <option value="F">查看水田区 F</option>
+      </select>
+    </section>
+    <section class="secondary-views">
+      <details>
+        <summary>细节视角</summary>
+        <div id="extras" aria-label="细节视角"></div>
+      </details>
+    </section>
+    <section class="display-options">
+      <details>
+        <summary>显示设置</summary>
+        <div class="display-toggles"><label class="toggle"><input id="show-field-labels" type="checkbox" checked disabled> 地块名称</label><label class="toggle"><input id="show-vines" type="checkbox" checked disabled> <span id="vines-label">显示围网藤蔓</span></label></div>
+      </details>
+    </section>
+  </aside>
+</main>
+</body>
+</html>
