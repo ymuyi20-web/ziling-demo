@@ -1,3 +1,4 @@
+let lastFrame=0,lastPose='';
 const SPAWN = [55.3, -85.8];
 const DOOR_Y = -27.21;
 const FRONT_DOOR_X = 72.093;
@@ -350,7 +351,8 @@ export async function createRoam({canvas, load, draw, queueDraw, onStart, interi
       : pose(groups,geometry,x,y,z,yaw,stride,vigor,airborne,spread,airPace,lift,time);
     const view = camera(canvas,x,y,z,yaw,inside,flying,firstPerson,airPace);
     view.office = !flying && officeGround(x,y);
-    draw(view, robot, inside, nearDoor(x,y));
+    const key=[x,y,z,yaw,firstPerson,inside,airborne,canvas.clientWidth,canvas.clientHeight,interiorReady()].join('|');
+    if(key!==lastPose||time-lastFrame>300||vigor>.008||airborne){draw(view, robot, inside, nearDoor(x,y));lastFrame=time;lastPose=key}
   }
 
   function clearInput() {

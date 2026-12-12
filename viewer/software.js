@@ -26,7 +26,12 @@ export function createSoftwareRenderer(canvas, geometry, count, baseCount, camer
   let visibleCount = count;
   const projected = new Float32Array(count * 3);
 
+  const shade=new Uint32Array(9);
   function draw(view, selected, pick = false, robot) {
+    const pal=window.zPalette?.();
+    if(pal){for(let i=0;i<9;i++){
+      const t=pal[4*i+3];shade[i]=pack(...[.27,.15,.08].map((d,j)=>Math.floor(Math.sqrt(d*(1-t)+pal[4*i+j]*t)*245)))
+    }}
     const density = view.position
       ? Math.min(0.86, 720 / canvas.clientWidth, 500 / canvas.clientHeight)
       : Math.min(1, 1020 / canvas.clientWidth, 800 / canvas.clientHeight);
@@ -67,7 +72,7 @@ export function createSoftwareRenderer(canvas, geometry, count, baseCount, camer
 
     for (let i = 0, face = 0; i < visibleCount * 3; i += 9, face++) {
       const plot = attributes[face * 60 + 19];
-      rasterize(width, height, plot, plot && plot === selected ? highlight[face] : colors[face],
+      rasterize(width, height, plot, plot && plot === selected ? highlight[face] : shade[attributes[face*60+15]-1]||colors[face],
         projected[i], projected[i+1], projected[i+2], projected[i+3], projected[i+4],
         projected[i+5], projected[i+6], projected[i+7], projected[i+8]);
     }

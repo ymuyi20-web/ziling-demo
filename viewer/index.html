@@ -1,21 +1,25 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
+<head><link rel="preload" as="image" href="./cover.webp">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="子陵基地整体布局三维核对">
 <title>子陵基地 · 三维布局预览</title>
 <link rel="stylesheet" href="./viewer.css?v=29">
-<script type="module" src="./viewer.js?v=46"></script>
+<script type="module" src="./viewer.js?v=231"></script>
 <link rel="stylesheet" href="dashboard.css?v=44">
-<script src="dashboard.js?v=45" defer></script>
-</head>
+<script src="dashboard.js?v=44" defer></script>
+<style>
+ .seasons{min-width:0;padding:9px 0;display:grid;gap:8px}.seasons label,.seasons small{font-size:12px;line-height:1.55}.seasons select,.seasons button{width:100%;max-width:100%;min-width:0;padding:8px;font:inherit;cursor:pointer;border:1px solid #3a786b;border-radius:7px;background:#164039;color:#ecfff9}.seasons h2{margin:4px 0}.seasons small{opacity:.76}.grainBox{position:fixed;inset:0;z-index:10000;background:white}.grainBox iframe{width:100%;height:calc(100% - 62px);border:0}.grainBox button{position:absolute!important;right:12px;bottom:12px;padding:10px 15px;color:#fff;background:#145b43;border:1px solid white;border-radius:8px;cursor:pointer}
+ body.sunny23 #scene-shell>.viewport,body.sunny23 .viewport{background:linear-gradient(#8bb9cb,#e2e4d7 56%,#b1be8e 66%,#778d5c)!important}
+ .viewport:not(.roaming)::before{content:'';pointer-events:none;position:absolute;inset:0;background:url(cover.webp) center/contain no-repeat;opacity:.88}.loaded23 .viewport::before{display:none}
+ </style></head>
 <body>
 <header class="masthead">
   <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
   <div><p class="overline">子陵试验基地</p><h1>整体布局 <span>三维预览</span></h1></div>
-  <div class="source">模型来源<span>Ziling-Gate-Paving-and-Ditch.blend</span></div>
+  <div class="source">子陵基地<span>V2.3 · 田间观察</span></div>
 </header>
 <main id="scene-shell">
   <section class="viewport" aria-label="基地三维模型">
@@ -88,7 +92,7 @@
     <section class="display-options">
       <details>
         <summary>显示设置</summary>
-        <div class="display-toggles"><label class="toggle"><input id="show-field-labels" type="checkbox" checked disabled> 地块名称</label><label class="toggle"><input id="show-vines" type="checkbox" checked disabled> <span id="vines-label">显示围网藤蔓</span></label></div>
+        <div class="display-toggles"><label class="toggle"><input id="show-field-labels" type="checkbox" checked disabled> 地块名称</label><label class="toggle"><input id="show-vines" type="checkbox" checked disabled> <span id="vines-label">近景加载围网藤蔓</span></label></div>
       </details>
     </section>
   </aside>

@@ -34,7 +34,7 @@ function makeLabel(field, onPick) {
   button.addEventListener('click', () => onPick(field.code));
   const title = document.createElement('strong');
   title.className = 'field-purpose';
-  title.textContent = field.purpose || '未录入';
+  title.textContent = window.parent.__zState?.a.find(x=>x.id===field.code)?.trial || field.purpose || '未录入';
   button.append(identifier, title);
   container.append(button);
   return { ...field, container, title };
