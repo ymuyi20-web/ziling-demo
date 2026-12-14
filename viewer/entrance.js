@@ -38,19 +38,27 @@ export function landscape(mesh) {
   quad([60.015,-84.5,.153],[63,-84.5,.153],[63,-77.8,.153],[60.015,-77.8,.153],lawn,16);
   quad([62.25,-89,.126],[65,-89,.126],[65,-82.67,.126],[62.25,-82.67,.126],lawn,16);
 
-  // A flared opening between the office and guardhouse, joining the original bend.
-  const points = [[60.015,-81.22],[61.4,-81.68],[63.35,-83.82],[65,-84.78],
-    [69,-86.42],[73.5,-88.52],[76,-89.27],[80,-89.02],[82,-89.12],[84.54,-89.48]];
+  // Cubic spans share tangents. Enter square to the concrete apron.
+  const spans = [
+    [[60.015,-81.55],[61.5,-81.55],[61.94,-84.15],[64.55,-85.01]],
+    [[64.55,-85.01],[67.16,-85.87],[67.7,-85.68],[70.6,-87.10]],
+    [[70.6,-87.10],[73.5,-88.52],[74.6,-89.27],[76.6,-89.27]],
+    [[76.6,-89.27],[78.6,-89.27],[79.55,-88.94],[81,-89.07]],
+    [[81,-89.07],[82.45,-89.20],[83.3,-89.48],[84.54,-89.48]]
+  ];
   const curb = [60,76,94];
+  const halfWidth = .76, edging = .085;
   let previous;
-  for (let i=0;i<points.length-1;i++) {
-    const [a,b,c,d] = [points[Math.max(0,i-1)],points[i],points[i+1],points[Math.min(i+2,points.length-1)]];
-    for (let j=0;j<=20;j++) {
+  for (const [i,[a,b,c,d]] of spans.entries()) {
+    for (let j=0;j<=64;j++) {
       if (i && !j) continue;
-      const t=j/20;
-      const [x,y]=b.map((value,k)=>value+.5*t*(c[k]-a[k]+t*(2*a[k]-5*value+4*c[k]-d[k]+t*(3*value-3*c[k]+d[k]-a[k]))));
-      const width = .76 + .40*Math.max(0,1-(x-60)/4);
-      const row = [-width-.085,-width,width,width+.085].map(offset=>[x,y+offset,.166]);
+      const t=j/64, u=1-t;
+      const [x,y]=a.map((v,k)=>u**3*v+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k]);
+      const [dx,dy]=a.map((v,k)=>u*u*(b[k]-v)+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]));
+      const length=Math.hypot(dx,dy);
+      // Measure the clear width normal to the centreline, even on steep bends.
+      const row = [-halfWidth-edging,-halfWidth,halfWidth,halfWidth+edging]
+        .map(offset=>[x-offset*dy/length,y+offset*dx/length,.166]);
       if (previous) {
         quad(previous[1],row[1],row[2],previous[2],[185,180,165],19);
         for (const k of [0,2]) {
