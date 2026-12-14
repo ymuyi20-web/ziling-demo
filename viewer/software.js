@@ -10,6 +10,10 @@ export function createSoftwareRenderer(canvas, geometry, count, baseCount, camer
   const gamma = Array.from({length: 512}, (_, value) => Math.round(255 * (value / 511) ** 0.49));
   const pack = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
   for (let i = 0, face = 0; i < attributes.length; i += 60, face++) {
+    if (attributes[i + 15] === 18) {
+      colors[face] = pack(attributes[i + 16], attributes[i + 17], attributes[i + 18]);
+      continue;
+    }
     const nx = normals[i + 12] / 127;
     const ny = normals[i + 13] / 127;
     const nz = normals[i + 14] / 127;

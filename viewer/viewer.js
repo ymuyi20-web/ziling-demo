@@ -1,4 +1,4 @@
-import { createSoftwareRenderer } from './software.js?v=2';
+import { createSoftwareRenderer } from './software.js?v=3';
 import { createFieldLabels } from './field-labels.js?v=14';
 import { createTrialLabels } from './trial-labels.js?v=13';
 
@@ -30,7 +30,7 @@ async function load(path, kind) {
 function packed(name){
  const url=new URL('./'+name+'.z23?v=231',import.meta.url).href;
  return new Promise((ok,fail)=>{
- let w=new Worker(new URL('./decode23.js',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
+ let w=new Worker(new URL('./decode23.js?v=232',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
  })
 }
 const stages=[["播种", "萌发", "出苗", "秧苗", "分蘖", "拔节", "幼穗分化", "孕穗", "抽穗", "扬花", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "出苗", "三叶苗", "分蘖", "拔节", "孕穗", "抽穗", "扬花", "水熟", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "VE 出苗", "V3 三叶", "V6 六叶", "V9 九叶", "V12 十二叶", "VT 抽雄", "R1 吐丝", "R2 籽粒泡期", "R3 乳熟", "R4 面团期", "R5 凹陷期", "R6 生理成熟"]];
@@ -153,6 +153,7 @@ float shadow(vec2 uv,float z){
 }
 void main(){
  if(selecting>.5){gl_FragColor=vec4(plotID/255.,0.,0.,1.);return;}
+ if(abs(mat-18.)<.4){gl_FragColor=vec4(surface,1.);return;}
  vec3 n=normalize(facing),base=surface;
  float nd=max(0.,dot(n,normalize(vec3(-.62,-.83,1.))));
  float occ=0.,ao=0.;
@@ -177,8 +178,8 @@ void main(){
  float cover=clamp(crop.a*(1.+.48*fade*row+.09*bed+.4*a+.53*b),0.,1.);
  base=mix(dirt,crop.rgb*(1.+a*.52+b*.44+.13*bed+.09*row*fade),cover);
  }else if(abs(mat-12.)<.4){
- float joint=min(abs(fract(uv.x/3.)-.5),abs(fract(uv.y/4.)-.5));
- base=mix(base,vec3(dot(base,vec3(.33))),.55)*(1.+.135*a+.095*b+.095*c-.25*fade*(1.-smoothstep(.002,.008,joint)));
+ // Continuous concrete with subtle variation, without a repeating slab grid.
+ base=mix(base,vec3(dot(base,vec3(.33))),.78)*(1.+.055*a+.035*b+.02*c);
  }else if(abs(mat-13.)<.4){
  float glint=pow(1.-abs(dot(n,eye)),3.);
  base=mix(base,vec3(.33,.61,.69),.31)+glint*.23+.09*a;
