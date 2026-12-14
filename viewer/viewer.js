@@ -31,7 +31,7 @@ async function load(path, kind) {
 function packed(name){
  const url=new URL('./'+name+'.z23?v=231',import.meta.url).href;
  return new Promise((ok,fail)=>{
- let w=new Worker(new URL('./decode23.js?v=234',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
+ let w=new Worker(new URL('./decode23.js?v=237',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
  })
 }
 const stages=[["播种", "萌发", "出苗", "秧苗", "分蘖", "拔节", "幼穗分化", "孕穗", "抽穗", "扬花", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "出苗", "三叶苗", "分蘖", "拔节", "孕穗", "抽穗", "扬花", "水熟", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "VE 出苗", "V3 三叶", "V6 六叶", "V9 九叶", "V12 十二叶", "VT 抽雄", "R1 吐丝", "R2 籽粒泡期", "R3 乳熟", "R4 面团期", "R5 凹陷期", "R6 生理成熟"]];

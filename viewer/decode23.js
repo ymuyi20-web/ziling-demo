@@ -8,6 +8,22 @@ try{
  const b=new Uint8Array(a.length),f=new Float32Array(b.buffer);
  for(let j=0;j<3;j++){let d=0,k=4*n*j;for(let i=0;i<n;i++)f[5*i+j]=(d+=(a[k+i]|a[k+n+i]<<8|a[k+2*n+i]<<16|a[k+3*n+i]<<24))*.001}
  for(let j=12;j<20;j++){for(let i=0;i<n;i++)b[20*i+j]=a[j*n+i]}
+ // Exterior plaster only. Fence posts share the old paint, interiors use a different tint.
+ // Linear vertex colours are lit and gamma corrected in both rendering paths.
+ const plaster = [193,165,110];
+ for(let i=0;i<n;i+=3){
+   const o=i*20;
+   if(b[o+15]!==15) continue;
+   const colour=b[o+16]<<16 | b[o+17]<<8 | b[o+18];
+   if(colour!==0xdeddcc && colour!==0xc9c7b8) continue;
+   const j=i*5, x=(f[j]+f[j+5]+f[j+10])/3, y=(f[j+1]+f[j+6]+f[j+11])/3;
+   const office=x>62 && x<86.2 && y>-82.5 && y<-57;
+   const gate=x>58 && x<62.4 && y>-88.6 && y<-83.8;
+   const shed=x>82.5 && x<87.1 && y>-94.1 && y<-90.7;
+   // The long side and rear elevations share a material with the partitions.
+   if(colour===0xc9c7b8 && y>-82.34 && x<85.89) continue;
+   if(office || gate || shed) for(let v=o+16;v<o+60;v+=20)b.set(plaster,v);
+ }
  // Retire the old disconnected cycads and dark path while retaining vertex
  // offsets used by the progressive mesh loader and plot picking.
  for (let i=0; i<n; i+=3) {
