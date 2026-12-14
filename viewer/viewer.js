@@ -1,3 +1,4 @@
+import { landscape } from './entrance.js?v=233';
 import { createSoftwareRenderer } from './software.js?v=3';
 import { createFieldLabels } from './field-labels.js?v=14';
 import { createTrialLabels } from './trial-labels.js?v=13';
@@ -30,7 +31,7 @@ async function load(path, kind) {
 function packed(name){
  const url=new URL('./'+name+'.z23?v=231',import.meta.url).href;
  return new Promise((ok,fail)=>{
- let w=new Worker(new URL('./decode23.js?v=232',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
+ let w=new Worker(new URL('./decode23.js?v=233',import.meta.url));w.onmessage=e=>{w.terminate();if(typeof e.data==='string')fail(Error(e.data));else ok(e.data)};w.onerror=e=>{w.terminate();fail(Error(e.message))};w.postMessage({url})
  })
 }
 const stages=[["播种", "萌发", "出苗", "秧苗", "分蘖", "拔节", "幼穗分化", "孕穗", "抽穗", "扬花", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "出苗", "三叶苗", "分蘖", "拔节", "孕穗", "抽穗", "扬花", "水熟", "乳熟", "软蜡熟", "硬蜡熟", "成熟"], ["播种", "萌发", "VE 出苗", "V3 三叶", "V6 六叶", "V9 九叶", "V12 十二叶", "VT 抽雄", "R1 吐丝", "R2 籽粒泡期", "R3 乳熟", "R4 面团期", "R5 凹陷期", "R6 生理成熟"]];
@@ -141,7 +142,9 @@ function createRenderer(geometry, count, baseCount) {
     '  surface=offsetPlant.w>0.?leafColor*(.60+position.z*.63+offsetPlant.w*.07):color; facing = (model * vec4(normal,0.0)).xyz; plotID = plot;',
     '}'
   ].join('\n')));
-  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, `precision highp float;
+  const derivatives = gl.getExtension('OES_standard_derivatives');
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, `${derivatives ? '#extension GL_OES_standard_derivatives : enable' : ''}
+ precision highp float;
 varying vec3 surface,facing,wp;
 varying float plotID,mat;
 uniform float selecting,highlighted,span,exterior,realism;
@@ -168,7 +171,17 @@ void main(){
  float b=texture2D(grainmap,uv*.44).r-.5;
  float c=texture2D(grainmap,uv*2.1).r-.5;
  float fade=1.-smoothstep(35.,160.,span);
- if(mat>.5&&mat<10.5){
+ if(abs(mat-19.)<.4){
+   vec2 tile=xy/.19;
+   vec2 edge=.5-abs(fract(tile)-.5);
+   vec2 pixel=${derivatives ? 'max(fwidth(tile),vec2(.025))' : 'vec2(max(.025,span*.008))'};
+   vec2 seam=(1.-smoothstep(vec2(0.),pixel,edge))*min(vec2(1.),.065/pixel);
+   base*=1.-.60*max(seam.x,seam.y)*(1.-smoothstep(20.,48.,span));
+   occ*=.48;
+ }else if(abs(mat-20.)<.4){
+   n=faceforward(n,-eye,n);
+   base*=1.12+.26*a;
+ }else if(mat>.5&&mat<10.5){
  vec4 crop=vec4(0.);
  for(int i=0;i<9;i++){if(abs(mat-float(i+1))<.25)crop=crops[i];}
  float row=sin((xy.x-.04*xy.y)*18.+a*1.3);
@@ -548,7 +561,8 @@ function run(scene, geometry) {
       officeRequest = Promise.all([load('./office-layout.json?v=42','json'),packed('office')])
         .then(([metadata,mesh]) => {
           if (mesh.byteLength !== metadata.vertexCount*20) throw new Error('办公区模型数据不完整');
-          officeRenderer = createRenderer(mesh,metadata.vertexCount,metadata.vertexCount);
+          const garden = landscape(mesh);
+          officeRenderer = createRenderer(garden,garden.byteLength/20,garden.byteLength/20);
           if (view.office) loading.hidden=true;
           queueDraw();
         }).catch(error => { loading.textContent='办公区加载失败，点击视角重试'; console.error(error); })
@@ -838,7 +852,11 @@ try {
     load('./scene-culverts.json?v=43', 'json'),
     packed('land')
   ]);
-  run(scene, baseMesh);
+  const landscaped = landscape(baseMesh);
+  const added = (landscaped.byteLength - baseMesh.byteLength) / 20;
+  scene.baseVertexCount += added;
+  scene.vertexCount += added;
+  run(scene, landscaped);
 } catch (error) {
   loading.textContent = error.message.includes('WebGL') ? error.message : '模型未能加载，请刷新页面重试。';
   console.error(error);

@@ -8,6 +8,23 @@ try{
  const b=new Uint8Array(a.length),f=new Float32Array(b.buffer);
  for(let j=0;j<3;j++){let d=0,k=4*n*j;for(let i=0;i<n;i++)f[5*i+j]=(d+=(a[k+i]|a[k+n+i]<<8|a[k+2*n+i]<<16|a[k+3*n+i]<<24))*.001}
  for(let j=12;j<20;j++){for(let i=0;i<n;i++)b[20*i+j]=a[j*n+i]}
+ // Retire the old disconnected cycads and dark path while retaining vertex
+ // offsets used by the progressive mesh loader and plot picking.
+ for (let i=0; i<n; i+=3) {
+   const x=f[5*i], y=f[5*i+1], z=f[5*i+2];
+   if (x<58 || y>-61) continue;
+   const offset=i*20;
+   const material=b[offset+15];
+   const color=b[offset+16]<<16 | b[offset+17]<<8 | b[offset+18];
+   if (material===10 && color===0x3b521f) {
+     for(let j=offset;j<offset+60;j+=20) b.set([16,32,43,12],j+15);
+   }
+   const nearTree=Math.abs(x-61.11)<1.3 && (Math.abs(y+78.33)<1.3 || Math.abs(y+62.96)<1.3);
+   const cycad=nearTree && z<1.1 && [0x071006,0x091408,0x0b190a,0x1e130a].includes(color);
+   const path=y<-83.2 && x<85 && (color===0x595c57 || (material===13 && color===0x3b5463)
+     || (Math.abs(z-.16)<.001 && [0xb0ab9c,0xb5afa0,0xb9b4a5,0xbeb9a9,0xc2bdae].includes(color)));
+   if (cycad || path) b.fill(0,offset,offset+60);
+ }
  // In the V2.3 mesh the entrance sign shares materials with roads and walls.
  // Assign its panel, seams and lettering an unlit material in every detail level.
  for (let i = 0; i < n; i += 3) {
