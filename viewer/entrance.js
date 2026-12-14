@@ -1,3 +1,5 @@
+import { outlines } from './brand.js?v=234';
+
 // Coordinates in metres in the V2.3 site model.
 export function landscape(mesh) {
   const vertices = [];
@@ -12,12 +14,32 @@ export function landscape(mesh) {
     face(a,b,c,color,material);
     face(a,c,d,color,material);
   }
+  // Project the original logo onto the sign face, slightly proud of its joints.
+  const sign = ([u,v],depth) => {
+    const along = .31 + u*.00367;
+    return [44.647+.9362*along-.3515*depth, -81.545-.3515*along-.9362*depth, 1.396+v*.00367];
+  };
+  outlines.forEach((points,part)=>{
+    const ink=part<16 ? [25,28,38] : [[0,95,75],[0,108,84],[0,77,65]][Math.floor((part-16)/2)];
+    for (let i=0;i<points.length;i+=3) {
+      const [a,b,c]=points.slice(i,i+3).map(p=>sign(p,.026));
+      face(a,b,c,ink,18);
+    }
+  });
+  // A low masonry plinth ties the panel to the sloping driveway.
+  const base = (u,d,h)=>[44.647+.9362*u-.3515*d,-81.545-.3515*u-.9362*d,h];
+  const corners=[[0,.03],[4.48,.03],[4.48,-.665],[0,-.665]];
+  corners.forEach(([u,d],i)=>{
+    const [v,e]=corners[(i+1)%4];
+    quad(base(u,d,-.15),base(v,e,-.15),base(v,e,.222),base(u,d,.222),[81,74,65],18);
+  });
+  quad(...corners.map(([u,d])=>base(u,d,.222)),[101,94,86],18);
   const lawn = [32,43,12];
   quad([60.015,-84.5,.153],[63,-84.5,.153],[63,-77.8,.153],[60.015,-77.8,.153],lawn,16);
   quad([62.25,-89,.126],[65,-89,.126],[65,-82.67,.126],[62.25,-82.67,.126],lawn,16);
 
   // A flared opening between the office and guardhouse, joining the original bend.
-  const points = [[60.015,-81.7],[61.4,-82.62],[63.35,-84.23],[65,-84.75],
+  const points = [[60.015,-81.22],[61.4,-81.68],[63.35,-83.82],[65,-84.78],
     [69,-86.42],[73.5,-88.52],[76,-89.27],[80,-89.02],[82,-89.12],[84.54,-89.48]];
   const curb = [60,76,94];
   let previous;
@@ -27,7 +49,7 @@ export function landscape(mesh) {
       if (i && !j) continue;
       const t=j/20;
       const [x,y]=b.map((value,k)=>value+.5*t*(c[k]-a[k]+t*(2*a[k]-5*value+4*c[k]-d[k]+t*(3*value-3*c[k]+d[k]-a[k]))));
-      const width = .75 + .44*Math.max(0,1-(x-60)/4);
+      const width = .76 + .40*Math.max(0,1-(x-60)/4);
       const row = [-width-.085,-width,width,width+.085].map(offset=>[x,y+offset,.166]);
       if (previous) {
         quad(previous[1],row[1],row[2],previous[2],[185,180,165],19);
@@ -47,7 +69,7 @@ export function landscape(mesh) {
   // Radial fronds grow from a shared crown embedded in the trunk.
   for (const cy of [-78.33,-62.96]) {
     const point=(angle,r,z,w=0)=>[61.11+r*Math.cos(angle)-w*Math.sin(angle),cy+r*Math.sin(angle)+w*Math.cos(angle),z];
-    for(let tier=0;tier<10;tier++) {
+    for(let tier=0;tier<11;tier++) {
       const z=.12+tier*.068;
       for(let j=0;j<16;j++) {
         const a=j*Math.PI/8,b=a+Math.PI/8;
@@ -55,10 +77,15 @@ export function landscape(mesh) {
         quad(point(a,r,z),point(b,r,z),point(b,r+.018,z+.069),point(a,r+.018,z+.069),[28+2*tier,16+tier,8]);
       }
     }
-    for(let i=0;i<48;i++) {
-      const angle=i*2.39996, lift=i/48;
+    // Close the trunk and sink the lower fronds into a solid crown.
+    for(let j=0;j<16;j++) {
+      const a=j*Math.PI/8,b=a+Math.PI/8;
+      face(point(a,.212,.86),point(b,.212,.86),point(0,0,.94),[29,23,9]);
+    }
+    for(let i=0;i<68;i++) {
+      const angle=i*2.39996, lift=i/68;
       const span=(1.19-.81*lift)*(1+.08*Math.sin(i*19));
-      const leaf=(t,w=0)=>point(angle,t*span,.735+(.98+.39*lift)*t-(.89-.47*lift)*t*t,w);
+      const leaf=(t,w=0)=>point(angle,t*span,.766+(.98+.39*lift)*t-(.89-.47*lift)*t*t,w);
       const green=[8+i%6,23+i%14,6+i%5];
       for(let j=0;j<30;j++) {
         const t=j/30, next=(j+1)/30;
@@ -67,7 +94,7 @@ export function landscape(mesh) {
         for(const side of [-1,1]) {
           const tip=leaf(t+.125,side*reach);
           tip[2]+=.028;
-          face(leaf(t),leaf(next-.006),tip,green,20);
+          face(leaf(t),leaf(next+.003),tip,green,20);
         }
       }
     }

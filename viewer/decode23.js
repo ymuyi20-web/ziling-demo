@@ -25,6 +25,20 @@ try{
      || (Math.abs(z-.16)<.001 && [0xb0ab9c,0xb5afa0,0xb9b4a5,0xbeb9a9,0xc2bdae].includes(color)));
    if (cycad || path) b.fill(0,offset,offset+60);
  }
+ // Centre the three striped blocks along the left culvert wall.
+ for (let i=0; i<n; i+=3) {
+   const x=f[5*i], y=f[5*i+1], offset=i*20;
+   if (x<43.59 || x>44.56 || y< -85.22 || y> -82.48) continue;
+   const color=b[offset+16]<<16 | b[offset+17]<<8 | b[offset+18];
+   if (color!==0xd47d0b && color!==0x060706) continue;
+   // The outer block was offset towards the driveway and buried in the paving.
+   const outer=y< -84.3;
+   for (let j=5*i; j<5*i+15; j+=5) {
+     f[j]-=outer ? .365 : .065;
+     f[j+1]+=outer ? .12 : .021;
+     if (outer) f[j+2]+=.125;
+   }
+ }
  // In the V2.3 mesh the entrance sign shares materials with roads and walls.
  // Assign its panel, seams and lettering an unlit material in every detail level.
  for (let i = 0; i < n; i += 3) {
@@ -34,12 +48,16 @@ try{
    const color = b[offset + 16] << 16 | b[offset + 17] << 8 | b[offset + 18];
    let ink;
    switch (color) {
-     case 0xb8bab0: // Stone
-     case 0x70756b: // Panel joints
-       ink = [240, 241, 236]; break;
-     case 0x800e0a: ink = [183, 34, 27]; break;
-     case 0x182129: ink = [30, 53, 69]; break;
-     case 0x074529: ink = [12, 104, 87]; break;
+     case 0xb8bab0: ink = [174, 169, 161]; break;
+     case 0x70756b: ink = [150, 144, 136]; break;
+     case 0x800e0a:
+       ink = [133, 24, 43];
+       for (let j=5*i+2; j<5*i+15; j+=5) f[j]+=.185;
+       break;
+     case 0x182129:
+     case 0x074529:
+       b.fill(0,offset,offset+60);
+       continue;
      default: continue;
    }
    for (let vertex = offset; vertex < offset + 60; vertex += 20) {
