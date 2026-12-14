@@ -1,6 +1,6 @@
 import { landscape } from './entrance.js?v=235';
-import { createSoftwareRenderer } from './software.js?v=3';
-import { createFieldLabels } from './field-labels.js?v=14';
+import { createSoftwareRenderer } from './software.js?v=4';
+import { createFieldLabels } from './field-labels.js?v=15';
 import { createTrialLabels } from './trial-labels.js?v=13';
 
 const byId = id => document.getElementById(id);
@@ -131,14 +131,14 @@ function createRenderer(geometry, count, baseCount) {
     'uniform vec3 center, right, up, eye;',
     'uniform vec2 halfSize;',
     'uniform mat4 model;',
-    'uniform float perspective;',
+    'uniform float perspective; uniform vec3 orbitProjection;',
     'varying vec3 surface, facing;',
     'varying float plotID;',
     'void main() {',
     '  wp=(model*vec4(position,1.)).xyz;mat=material;if(offsetPlant.w>0.)wp=offsetPlant.xyz+position*offsetPlant.w;vec3 p=wp-center;',
     '  vec2 screen = vec2(dot(p,right), dot(p,up))/halfSize;',
     '  float depth = -dot(p,eye);',
-    '  gl_Position = perspective > 0.5 ? vec4(screen, 1.0004*depth-0.23, depth) : vec4(screen, depth/850.0, 1.0);',
+    '  gl_Position = perspective > 0.5 ? vec4(screen, 1.0004*depth-0.23, depth) : vec4(screen, depth*orbitProjection.y+orbitProjection.z, 1.0+depth*orbitProjection.x);',
     '  surface=offsetPlant.w>0.?leafColor*(.60+position.z*.63+offsetPlant.w*.07):color; facing = (model * vec4(normal,0.0)).xyz; plotID = plot;',
     '}'
   ].join('\n')));
@@ -228,7 +228,7 @@ void main(){
     ['color', 3, gl.UNSIGNED_BYTE, true, 16], ['plot', 1, gl.UNSIGNED_BYTE, false, 19]
   ];
   const attributes = fields.map(([name, ...format]) => [gl.getAttribLocation(program, name), ...format]);
-  const uniforms = Object.fromEntries(['center', 'right', 'up', 'eye', 'halfSize', 'selecting', 'highlighted', 'model', 'perspective'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const uniforms = Object.fromEntries(['center', 'right', 'up', 'eye', 'halfSize', 'selecting', 'highlighted', 'model', 'perspective', 'orbitProjection'].map(name => [name, gl.getUniformLocation(program, name)]));
   gl.enable(gl.DEPTH_TEST);
   gl.disable(gl.DITHER);
   gl.clearColor(0, 0, 0, 0);
@@ -284,6 +284,11 @@ void main(){
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(uniforms.center, view.position ?? view.target);
     gl.uniform1f(uniforms.perspective, Number(Boolean(view.position)));
+    // Keep the target plane at the same scale while changing perspective.
+    const k = axes.convergence || 0;
+    const near = k ? Math.max(-850, .25-1/k) : -850;
+    const slope = (2+k*(850+near))/(850-near);
+    gl.uniform3f(uniforms.orbitProjection,k,slope,1+850*(k-slope));
     gl.uniformMatrix4fv(uniforms.model, false, identity);
     gl.uniform3fv(uniforms.right, axes.right);
     gl.uniform3fv(uniforms.up, axes.up);
@@ -342,15 +347,18 @@ void main(){
 }
 
 function cameraAxes(view) {
+  // Fade to a plan view overhead, and limit dolly travel at close zoom.
+  const convergence = view.orbit && !view.position
+    ? clamp((1.52-view.elevation)/.62,0,1)/Math.hypot(17,1.18*view.width) : 0;
   if (view.fixed) {
     const eye = unit(view.fixed.eye);
     const right = unit(cross(view.fixed.up, eye));
-    return { eye, right, up: cross(eye, right) };
+    return { eye, right, up: cross(eye, right), convergence };
   }
   const { azimuth, elevation } = view;
   const eye = [Math.cos(azimuth) * Math.cos(elevation), Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation)];
   const right = [-Math.sin(azimuth), Math.cos(azimuth), 0];
-  return { eye, right, up: cross(eye, right) };
+  return { eye, right, up: cross(eye, right), convergence };
 }
 
 function frustum(width, aspect) {
@@ -366,10 +374,10 @@ function run(scene, geometry) {
   const overview = cameras.get('三维总览');
   const entryView = {
     name: '入口视角',
-    eye: unit([-0.80, -0.48, 0.29]),
+    eye: unit([-1, -0.48, 0.43]),
     up: [0, 0, 1],
-    target: [64, -71.7, 0.3],
-    width: 63
+    target: [62, -74, 0.9],
+    width: 51
   };
   cameras.set(entryView.name, entryView);
   const plotCenter = scale(scene.plots.reduce((sum, plot) => add(sum, plot.center), [0, 0, 0]), 1 / scene.plots.length);
@@ -550,6 +558,7 @@ function run(scene, geometry) {
     view.target = [...camera.target];
     view.position = camera.position ? [...camera.position] : undefined;
     view.width = camera.width;
+    view.orbit = camera === entryView || camera.name === '办公区内部总览';
     view.fixed = camera;
     view.interior = Boolean(camera.interior);
     view.office = Boolean(camera.office);

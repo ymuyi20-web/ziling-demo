@@ -13,6 +13,11 @@ const fields = [
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 export function projectAnchor(anchor, target, axes, width, height, pixelsPerMeter) {
   const relative = anchor.map((coordinate, i) => coordinate - target[i]);
+  if (axes.convergence) {
+    const w = 1 - dot(relative, axes.eye)*axes.convergence;
+    if (w <= .25*axes.convergence) return [-1e6,-1e6];
+    pixelsPerMeter /= w;
+  }
   return [
     width / 2 + dot(relative, axes.right) * pixelsPerMeter,
     height / 2 - dot(relative, axes.up) * pixelsPerMeter,

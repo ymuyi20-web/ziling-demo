@@ -4237,7 +4237,7 @@ function ZilingSharedMap({pageId,switchPage}){
  },[field]);
  $.useEffect(()=>{frame.current?.contentWindow?.postMessage({source:"ziling-dashboard",zone:current.zone,plot:current.plot},location.origin)},[current.zone,current.plot,field]);
  return K.jsxs("div",{className:"scene-content ziling-shared-scene","data-page":field?"field":"overview",children:[
-  K.jsx("iframe",{ref:frame,src:field?"./viewer/index.html?mode=field&v=235":"./viewer/index.html?v=235",title:field?"大田三维地图":"基地三维模型与常用视角",allow:"fullscreen",allowFullScreen:!0,style:{width:"100%",height:"100%",display:"block",border:0}},field?"field":"overview"),
+  K.jsx("iframe",{ref:frame,src:field?"./viewer/index.html?mode=field&v=236":"./viewer/index.html?v=236",title:field?"大田三维地图":"基地三维模型与常用视角",allow:"fullscreen",allowFullScreen:!0,style:{width:"100%",height:"100%",display:"block",border:0}},field?"field":"overview"),
   K.jsx(hUA,{pageId,switchPage})
  ]})
 }

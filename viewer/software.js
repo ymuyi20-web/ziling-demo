@@ -53,9 +53,11 @@ export function createSoftwareRenderer(canvas, geometry, count, baseCount, camer
     depth.fill(-Infinity);
     picking.fill(0);
 
-    const {right, up, eye} = cameraAxes(view);
-    if (view.position) {
-      drawPerspective(view.position, right, up, eye, width, height, robot);
+    const {right, up, eye, convergence} = cameraAxes(view);
+    if (view.position || convergence) {
+      const origin = view.position || view.target.map((v,i)=>v+eye[i]/convergence);
+      const focal = view.position ? height/1.16 : width/(frustum(view.width,width/height)*convergence);
+      drawPerspective(origin, right, up, eye, width, height, robot, focal);
       context.putImageData(image, 0, 0);
       lastView = undefined;
       return;
@@ -133,11 +135,11 @@ export function createSoftwareRenderer(canvas, geometry, count, baseCount, camer
     }
     return result;
   }
-  function drawPerspective(origin, right, up, eye, width, height, robot) {
+  function drawPerspective(origin, right, up, eye, width, height, robot, focal) {
     const [ox, oy, oz] = origin;
     const [rx, ry, rz] = right, [ux, uy, uz] = up, [ex, ey, ez] = eye;
     const centerX = width / 2, centerY = height / 2;
-    const focal = centerY / 0.58;
+
     const near = 0.115;
     function projectVertices(source, from, to, target, matrix) {
       for (let i = from * 5, j = from * 3; i < to * 5; i += 5, j += 3) {
